@@ -1,55 +1,89 @@
 package com.saicharan.ai_recruitment_platform.service.ai;
 
-import com.saicharan.ai_recruitment_platform.entity.Job;
-import com.saicharan.ai_recruitment_platform.entity.Resume;
+
 import org.springframework.stereotype.Component;
+
 
 @Component
 public class InterviewPromptBuilder {
 
-    public String buildPrompt(Job job, Resume resume) {
+
+    public String buildPrompt(
+
+            String jobTitle,
+
+            String jobDescription,
+
+            String candidateSkills,
+
+            String difficulty,
+
+            int numberOfQuestions
+
+    ) {
+
 
         return """
-                You are an experienced technical interviewer.
 
-                Generate 10 interview questions.
+        You are an expert technical interviewer.
 
-                Job Title:
-                %s
 
-                Job Description:
-                %s
+        Generate interview questions for a candidate.
 
-                Required Technologies:
-                %s
 
-                Candidate Resume Text:
-                %s
+        Job Role:
+        %s
 
-                Rules:
-                - Generate exactly 10 questions.
-                - 3 EASY
-                - 4 MEDIUM
-                - 3 HARD
-                - Cover Java, Spring Boot, SQL and System Design if applicable.
-                - Return only JSON.
 
-                JSON Format:
+        Job Description:
+        %s
 
-                [
-                  {
-                    "question":"...",
-                    "category":"...",
-                    "difficulty":"..."
-                  }
-                ]
-                """
-                .formatted(
-                        job.getTitle(),
-                        job.getDescription(),
-                        job.getTechnologies(),
-                        resume.getExtractedText()
-                );
+
+        Candidate Skills:
+        %s
+
+
+        Difficulty:
+        %s
+
+
+
+        Rules:
+
+        1. Generate exactly %d questions.
+        2. Questions must match candidate skills.
+        3. Include practical industry scenarios.
+        4. Avoid generic questions.
+        5. Focus on Java, Spring Boot, Database and API concepts.
+        6. Return ONLY JSON.
+
+
+
+        JSON Format:
+
+        [
+          {
+            "questionText":"Question",
+            "category":"Java",
+            "difficulty":"Medium"
+          }
+        ]
+
+
+        """.formatted(
+
+                jobTitle,
+
+                jobDescription,
+
+                candidateSkills,
+
+                difficulty,
+
+                numberOfQuestions
+
+        );
+
     }
 
 }

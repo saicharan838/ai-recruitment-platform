@@ -1,10 +1,13 @@
 package com.saicharan.ai_recruitment_platform.service.ai;
 
-
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.saicharan.ai_recruitment_platform.dto.ai.AIInterviewQuestionResponse;
-import com.saicharan.ai_recruitment_platform.entity.*;
+import com.saicharan.ai_recruitment_platform.entity.Application;
+import com.saicharan.ai_recruitment_platform.entity.InterviewQuestion;
+import com.saicharan.ai_recruitment_platform.entity.InterviewRound;
+import com.saicharan.ai_recruitment_platform.entity.Job;
+import com.saicharan.ai_recruitment_platform.entity.Resume;
 import com.saicharan.ai_recruitment_platform.repository.InterviewQuestionRepository;
 import com.saicharan.ai_recruitment_platform.repository.InterviewRoundRepository;
 import org.springframework.ai.chat.client.ChatClient;
@@ -22,31 +25,24 @@ public class InterviewQuestionGeneratorService {
 
     private final InterviewQuestionRepository interviewQuestionRepository;
 
-    private final com.saicharan.ai_recruitment_platform.service.ai.InterviewPromptBuilder interviewPromptBuilder;
-
     private final ChatClient chatClient;
 
     private final ObjectMapper objectMapper;
 
 
-
     public InterviewQuestionGeneratorService(
             InterviewRoundRepository interviewRoundRepository,
             InterviewQuestionRepository interviewQuestionRepository,
-            com.saicharan.ai_recruitment_platform.service.ai.InterviewPromptBuilder interviewPromptBuilder,
             ChatClient.Builder chatClientBuilder,
             ObjectMapper objectMapper
     ) {
 
         this.interviewRoundRepository = interviewRoundRepository;
         this.interviewQuestionRepository = interviewQuestionRepository;
-        this.interviewPromptBuilder = interviewPromptBuilder;
         this.chatClient = chatClientBuilder.build();
         this.objectMapper = objectMapper;
 
     }
-
-
 
 
     public String generateQuestions(Long interviewRoundId) {
@@ -61,7 +57,6 @@ public class InterviewQuestionGeneratorService {
                         );
 
 
-
         Application application =
                 interviewRound.getApplication();
 
@@ -74,7 +69,6 @@ public class InterviewQuestionGeneratorService {
                 application.getResume();
 
 
-
         if(resume == null){
 
             throw new RuntimeException(
@@ -84,10 +78,8 @@ public class InterviewQuestionGeneratorService {
         }
 
 
-
         String resumeText =
                 resume.getExtractedText();
-
 
 
         if(resumeText.length() > 1500){
@@ -98,29 +90,11 @@ public class InterviewQuestionGeneratorService {
         }
 
 
-
-        System.out.println("Job : " + job.getTitle());
-
-        System.out.println(
-                "Technologies : "
-                        + job.getTechnologies()
-        );
-
-        System.out.println(
-                "Resume Text : "
-                        + resumeText
-        );
-
-
-
-
         String prompt =
                 buildPrompt(
                         job,
                         resumeText
                 );
-
-
 
 
         String response =
@@ -130,25 +104,8 @@ public class InterviewQuestionGeneratorService {
                         .content();
 
 
-
-
-        System.out.println(
-                "========== RAW AI RESPONSE =========="
-        );
-
-        System.out.println(response);
-
-        System.out.println(
-                "===================================="
-        );
-
-
-
-
         response =
                 cleanJsonResponse(response);
-
-
 
 
         try {
@@ -166,13 +123,10 @@ public class InterviewQuestionGeneratorService {
             );
 
 
-
         }
         catch(Exception e){
 
-
             e.printStackTrace();
-
 
             throw new RuntimeException(
                     "Failed to process AI generated questions : "
@@ -182,14 +136,9 @@ public class InterviewQuestionGeneratorService {
         }
 
 
-
         return response;
 
     }
-
-
-
-
 
 
 
@@ -207,28 +156,22 @@ public class InterviewQuestionGeneratorService {
                 Job Title:
                 %s
 
-
                 Job Technologies:
                 %s
-
 
                 Candidate Resume:
                 %s
 
-
                 Return ONLY valid JSON array.
-
 
                 STRICT RULES:
                 - No markdown.
                 - No explanations.
                 - No ``` symbols.
-                - Do not stop before completing JSON.
                 - Close every quote and bracket.
                 - Do not use double quotes inside question text.
                 - JSON keys must be exactly:
                   questionText, category, difficulty
-
 
                 Output format:
 
@@ -253,13 +196,7 @@ public class InterviewQuestionGeneratorService {
 
 
 
-
-
-
-
-
     private String cleanJsonResponse(String response){
-
 
         response =
                 response
@@ -268,15 +205,12 @@ public class InterviewQuestionGeneratorService {
                         .trim();
 
 
-
         int start =
                 response.indexOf("[");
 
 
-
         int end =
                 response.lastIndexOf("]");
-
 
 
         if(start != -1 && end != -1){
@@ -290,16 +224,9 @@ public class InterviewQuestionGeneratorService {
         }
 
 
-
         return response;
 
     }
-
-
-
-
-
-
 
 
 
@@ -310,7 +237,6 @@ public class InterviewQuestionGeneratorService {
             throws Exception {
 
 
-
         List<AIInterviewQuestionResponse> aiQuestions =
                 objectMapper.readValue(
                         response,
@@ -318,20 +244,15 @@ public class InterviewQuestionGeneratorService {
                 );
 
 
-
         List<InterviewQuestion> questions =
                 new ArrayList<>();
-
-
 
 
         for(AIInterviewQuestionResponse aiQuestion : aiQuestions){
 
 
-
             InterviewQuestion question =
                     new InterviewQuestion();
-
 
 
             question.setQuestionText(
@@ -339,11 +260,9 @@ public class InterviewQuestionGeneratorService {
             );
 
 
-
             question.setCategory(
                     aiQuestion.getCategory()
             );
-
 
 
             question.setDifficulty(
@@ -351,17 +270,14 @@ public class InterviewQuestionGeneratorService {
             );
 
 
-
             question.setInterviewRound(
                     interviewRound
             );
 
 
-
             questions.add(question);
 
         }
-
 
 
         return questions;
@@ -370,17 +286,11 @@ public class InterviewQuestionGeneratorService {
 
 
 
-
-
-
-
     public List<InterviewQuestion> getQuestions(Long roundId) {
-
 
         return interviewQuestionRepository
                 .findByInterviewRoundId(roundId);
 
     }
-
 
 }

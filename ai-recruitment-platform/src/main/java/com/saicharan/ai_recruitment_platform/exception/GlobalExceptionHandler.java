@@ -1,6 +1,7 @@
 package com.saicharan.ai_recruitment_platform.exception;
 
 
+import com.saicharan.ai_recruitment_platform.dto.ApiResponse;
 import com.saicharan.ai_recruitment_platform.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -159,16 +160,20 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneralException(
-            Exception ex,
-            HttpServletRequest request
+    public ResponseEntity<ApiResponse<String>> handleGeneralException(
+            Exception e
     ){
 
-        return buildResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                ex.getMessage(),
-                request
-        );
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(
+                        new ApiResponse<>(
+                                false,
+                                "Something went wrong",
+                                e.getMessage()
+                        )
+                );
+
     }
     @ExceptionHandler(ApplicationNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleApplicationNotFound(

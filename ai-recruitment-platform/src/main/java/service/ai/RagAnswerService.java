@@ -13,53 +13,110 @@ public class RagAnswerService {
 
 
     private final ChatClient chatClient;
+
     private final com.saicharan.ai_recruitment_platform.service.ai.ResumeRagService resumeRagService;
+
 
 
     public RagAnswerService(
             ChatClient.Builder chatClientBuilder,
             com.saicharan.ai_recruitment_platform.service.ai.ResumeRagService resumeRagService
     ) {
+
         this.chatClient = chatClientBuilder.build();
+
         this.resumeRagService = resumeRagService;
+
     }
+
 
 
     public String generateAnswer(String question) {
 
 
-        List<Document> documents =
-                resumeRagService.searchResume(question);
+        try {
 
 
-        String context = documents.stream()
-                .map(Document::getText)
-                .reduce("", (a, b) -> a + "\n" + b);
-
-
-
-        String prompt = """
-        You are an AI recruitment assistant.
-
-        Use the resume information below to answer the question.
-
-        Resume Information:
-        %s
-
-        Question:
-        %s
-
-        Give a short and clear answer.
-        Mention the relevant skills or experience from the resume.
-        Do not say information not found if the answer exists in the resume.
-        """.formatted(context, question);
+            List<Document> documents =
+                    resumeRagService.searchResume(question);
 
 
 
-        return chatClient
-                .prompt()
-                .user(prompt)
-                .call()
-                .content();
+            if(documents.isEmpty()) {
+
+                return "No relevant resume information found.";
+
+            }
+
+
+
+            String context =
+                    documents.stream()
+
+                            .map(Document::getText)
+
+                            .reduce(
+                                    "",
+                                    (a,b) -> a + "\n" + b
+                            );
+
+
+
+            String prompt = """
+
+            You are an AI Recruitment Assistant.
+
+
+            Use ONLY the provided resume context.
+
+            Resume Context:
+
+            %s
+
+
+            Candidate Question:
+
+            %s
+
+
+            Instructions:
+
+            1. Answer clearly.
+            2. Mention relevant skills.
+            3. Do not invent experience.
+            4. If information is missing, say it is not available.
+
+
+            """.formatted(
+                    context,
+                    question
+            );
+
+
+
+            return chatClient
+
+                    .prompt()
+
+                    .user(prompt)
+
+                    .call()
+
+                    .content();
+
+
+
+        }
+        catch(Exception e){
+
+
+            return "AI service failed: "
+                    + e.getMessage();
+
+        }
+
+
     }
+
+
 }

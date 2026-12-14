@@ -2,7 +2,10 @@ package com.saicharan.ai_recruitment_platform.controller;
 
 
 import com.saicharan.ai_recruitment_platform.dto.ApiResponse;
+import com.saicharan.ai_recruitment_platform.service.ai.JobComparisonRagService;
 import com.saicharan.ai_recruitment_platform.service.ai.RagAnswerService;
+import com.saicharan.ai_recruitment_platform.service.ai.RecruiterRagService;
+import com.saicharan.ai_recruitment_platform.service.ai.ResumeEmbeddingService;
 import com.saicharan.ai_recruitment_platform.service.ai.ResumeRagService;
 
 import org.springframework.ai.document.Document;
@@ -20,23 +23,28 @@ public class RagController {
 
     private final RagAnswerService ragAnswerService;
 
-    private final com.saicharan.ai_recruitment_platform.service.ai.RecruiterRagService recruiterRagService;
+    private final RecruiterRagService recruiterRagService;
 
-    private final com.saicharan.ai_recruitment_platform.service.ai.JobComparisonRagService jobComparisonRagService;
+    private final JobComparisonRagService jobComparisonRagService;
+
+    private final ResumeEmbeddingService resumeEmbeddingService;
 
 
 
     public RagController(
             ResumeRagService resumeRagService,
             RagAnswerService ragAnswerService,
-            com.saicharan.ai_recruitment_platform.service.ai.RecruiterRagService recruiterRagService,
-            com.saicharan.ai_recruitment_platform.service.ai.JobComparisonRagService jobComparisonRagService
-    )
-    {
+            RecruiterRagService recruiterRagService,
+            JobComparisonRagService jobComparisonRagService,
+            ResumeEmbeddingService resumeEmbeddingService
+    ) {
+
         this.resumeRagService = resumeRagService;
         this.ragAnswerService = ragAnswerService;
         this.recruiterRagService = recruiterRagService;
         this.jobComparisonRagService = jobComparisonRagService;
+        this.resumeEmbeddingService = resumeEmbeddingService;
+
     }
 
 
@@ -55,6 +63,7 @@ public class RagController {
 
 
 
+
     @GetMapping("/candidate/rag/ask")
     public ApiResponse<String> ask(
             @RequestParam String question
@@ -66,6 +75,7 @@ public class RagController {
                 ragAnswerService.generateAnswer(question)
         );
     }
+
 
 
 
@@ -90,6 +100,7 @@ public class RagController {
 
 
 
+
     @GetMapping("/recruiter/rag/compare/{candidateId}")
     public ApiResponse<String> compareCandidate(
 
@@ -107,6 +118,36 @@ public class RagController {
                         candidateId,
                         jobDescription
                 )
+        );
+
+    }
+
+
+
+
+    @PostMapping("/embed/{resumeId}")
+    public ApiResponse<String> embedResume(
+
+            @PathVariable Long resumeId,
+
+            @RequestParam Long candidateId,
+
+            @RequestParam String resumeText
+
+    ) {
+
+
+        resumeEmbeddingService.storeResumeEmbedding(
+                resumeId,
+                candidateId,
+                resumeText
+        );
+
+
+        return new ApiResponse<>(
+                true,
+                "Resume embedded successfully",
+                "Resume ID : " + resumeId
         );
 
     }

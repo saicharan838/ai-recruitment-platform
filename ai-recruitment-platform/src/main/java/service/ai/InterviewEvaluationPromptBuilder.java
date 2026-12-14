@@ -11,43 +11,40 @@ public class InterviewEvaluationPromptBuilder {
     public String buildPrompt(
             String question,
             String answer
-    ) {
-
+    ){
 
         return """
-                You are a technical interviewer.
 
-                Evaluate the candidate answer.
+        You are an expert technical interviewer.
 
-                Interview Question:
-                %s
+        Evaluate the candidate answer.
 
-
-                Candidate Answer:
-                %s
+        Question:
+        %s
 
 
-                Return ONLY valid JSON.
-
-                JSON format:
-
-                {
-                  "score": 8,
-                  "strengths": "Good explanation",
-                  "improvements": "Explain concepts deeper",
-                  "feedback": "Overall feedback"
-                }
+        Candidate Answer:
+        %s
 
 
-                Score should be between 1 and 10.
+        Give evaluation.
 
-                Do not add markdown.
-                Do not add explanations outside JSON.
+        Return JSON only:
 
-                """
-                .formatted(
-                        question,
-                        answer
-                );
+        {
+          "score":8,
+          "strengths":"...",
+          "improvements":"...",
+          "feedback":"..."
+        }
+
+        Score should be between 0 and 10.
+
+        """.formatted(
+                question,
+                answer
+        );
+
     }
+
 }

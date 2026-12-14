@@ -1,9 +1,9 @@
 package com.saicharan.ai_recruitment_platform.service.ai;
 
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.saicharan.ai_recruitment_platform.dto.ai.AnswerEvaluationResponse;
-import com.saicharan.ai_recruitment_platform.entity.*;
+import com.saicharan.ai_recruitment_platform.entity.InterviewAnswer;
+import com.saicharan.ai_recruitment_platform.entity.InterviewEvaluation;
 import com.saicharan.ai_recruitment_platform.repository.InterviewAnswerRepository;
 import com.saicharan.ai_recruitment_platform.repository.InterviewEvaluationRepository;
 import org.springframework.ai.chat.client.ChatClient;
@@ -62,7 +62,6 @@ public class InterviewEvaluationService {
                         .getQuestionText();
 
 
-
         String prompt =
                 promptBuilder.buildPrompt(
                         question,
@@ -77,13 +76,18 @@ public class InterviewEvaluationService {
                         .content();
 
 
+        response =
+                response
+                        .replace("```json", "")
+                        .replace("```", "")
+                        .trim();
+
 
         AnswerEvaluationResponse evaluationResponse =
                 objectMapper.readValue(
                         response,
                         AnswerEvaluationResponse.class
                 );
-
 
 
         InterviewEvaluation evaluation =
@@ -113,7 +117,6 @@ public class InterviewEvaluationService {
         evaluation.setInterviewAnswer(
                 answer
         );
-
 
 
         return interviewEvaluationRepository.save(
