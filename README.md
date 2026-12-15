@@ -408,8 +408,29 @@ README-assets/
 ├── login.png
 ├── jobs.png
 ├── resume-match.png
-├── ai-evaluation.png
-└── deployment.png
+
+
+## Screenshots
+
+### Swagger API Documentation
+
+![Swagger Overview](README-assets/swagger-overview.png)
+
+### JWT Authentication
+
+![JWT Login](README-assets/jwt-login.png)
+
+### Job Management API
+
+![Job API](README-assets/job-api.png)
+
+### AI Resume Matching
+
+![Resume Matching](README-assets/resume-matching.png)
+
+### Live Deployment
+
+![Deployment Success](README-assets/deployment-success.png)
 ```
 
 ---
