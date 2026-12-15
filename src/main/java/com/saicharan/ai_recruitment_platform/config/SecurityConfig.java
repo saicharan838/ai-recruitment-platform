@@ -184,6 +184,11 @@ public class SecurityConfig {
                                 "CANDIDATE"
                         )
 
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
 
                         .anyRequest()
                         .authenticated()
