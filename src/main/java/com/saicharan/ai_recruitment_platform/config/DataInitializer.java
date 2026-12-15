@@ -7,13 +7,11 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-
 @Component
 public class DataInitializer {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
 
     public DataInitializer(
             UserRepository userRepository,
@@ -23,12 +21,9 @@ public class DataInitializer {
         this.passwordEncoder = passwordEncoder;
     }
 
-
     @PostConstruct
     public void createUsers() {
 
-
-        // Create Admin
         if (!userRepository.existsByRole(Role.ADMIN)) {
 
             User admin = User.builder()
@@ -43,8 +38,6 @@ public class DataInitializer {
             System.out.println("Admin created");
         }
 
-
-        // Create Test Candidate
         if (userRepository.findByEmail("testcandidate@gmail.com").isEmpty()) {
 
             User candidate = User.builder()
@@ -59,12 +52,23 @@ public class DataInitializer {
             System.out.println("Candidate created");
         }
 
+        if (userRepository.findByEmail("recruiter@gmail.com").isEmpty()) {
 
-        // Reset Recruiter Password
-        User recruiter = userRepository.findByEmail("recruiter@gmail.com")
-                .orElse(null);
+            User recruiter = User.builder()
+                    .name("Test Recruiter")
+                    .email("recruiter@gmail.com")
+                    .password(passwordEncoder.encode("Recruiter@123"))
+                    .role(Role.RECRUITER)
+                    .build();
 
-        if (recruiter != null) {
+            userRepository.save(recruiter);
+
+            System.out.println("Recruiter created");
+
+        } else {
+
+            User recruiter = userRepository.findByEmail("recruiter@gmail.com")
+                    .get();
 
             recruiter.setPassword(
                     passwordEncoder.encode("Recruiter@123")
@@ -74,6 +78,5 @@ public class DataInitializer {
 
             System.out.println("Recruiter password updated");
         }
-
     }
 }
